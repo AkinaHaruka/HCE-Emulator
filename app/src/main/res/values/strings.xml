@@ -1,0 +1,138 @@
+<resources>
+    <string name="app_name">eCard HCE</string>
+    <string name="hce_description">eCard HCE Card Emulation</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_open_nfc_settings">Open NFC settings</string>
+    <string name="error_generic_retry">Operation failed, please try again</string>
+    <string name="error_unknown">Unknown error</string>
+
+    <!-- Notification channel & background tap -->
+    <string name="notif_channel_tap_name">Background tap notifications</string>
+    <string name="notif_channel_tap_desc">Shows a notification when your HCE card is tapped in the background</string>
+    <string name="notif_tap_title">HCE card tapped</string>
+    <string name="notif_tap_text">Tap to open eCard HCE</string>
+
+    <!-- MainActivity -->
+    <string name="home_title">HCE Cards</string>
+    <string name="home_fab_add_card">＋  Add HCE card</string>
+    <string name="home_empty_title">Add HCE card</string>
+    <string name="home_empty_subtitle">Hold your physical card near the back of your phone</string>
+    <string name="home_empty_hint">Turn on NFC to read your card. Card data is encrypted with hardware-backed keys.</string>
+    <string name="home_status_waiting">Hold near reader</string>
+    <string name="home_status_success">Tapped</string>
+    <string name="home_unread_files">Unread files: %1$s</string>
+    <string name="home_warning_6281">Some files returned checksum warning 6281; retrieved data was kept.</string>
+    <string name="home_action_change_artwork">Change artwork</string>
+    <string name="home_action_reset_artwork">Reset artwork</string>
+    <string name="home_action_rename_card">Rename</string>
+    <string name="home_action_delete_card">Delete card</string>
+    <string name="home_action_set_default">Set as default</string>
+    <string name="home_action_already_default">Default card</string>
+    <string name="home_action_copy_uid">UID:%1$s</string>
+    <string name="home_uid_copied">UID copied</string>
+    <string name="home_action_back_to_cards">All cards</string>
+    <string name="home_sheet_card_actions">Card actions</string>
+    <string name="home_action_clear_local">Clear local card data</string>
+    <string name="home_dialog_delete_title">Delete this HCE card?</string>
+    <string name="home_dialog_delete_message_hidden">This deletes the selected HCE card data and artwork. You can scan the physical card again later.</string>
+    <string name="home_dialog_delete_message">This deletes card data and artwork for "%1$s". You can scan the physical card again later.</string>
+    <string name="home_dialog_rename_title">Rename HCE card</string>
+    <string name="card_name_label">Card name</string>
+    <string name="card_name_placeholder">Enter a custom name</string>
+    <string name="home_dialog_clear_all_title">Clear all local card data?</string>
+    <string name="home_dialog_clear_all_message">This deletes all saved HCE card data and encryption keys on this device. You can add cards again later.</string>
+    <string name="card_artwork_content_desc">Custom HCE card artwork</string>
+    <string name="error_image_too_large">Please choose an image smaller than 12 MB</string>
+    <string name="error_image_open">Unable to open image</string>
+    <string name="error_image_unsupported">Unsupported image format</string>
+    <string name="error_image_read">Unable to read image</string>
+
+    <!-- SettingsActivity -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_hce_section_title">HCE &amp; NFC Status</string>
+    <string name="settings_hce_nfc_off">NFC is turned off</string>
+    <string name="settings_hce_waiting_aid">Waiting to register AID</string>
+    <string name="settings_hce_preferred_active">Foreground priority routing active (AID: %1$s)</string>
+    <string name="settings_hce_not_default">AID registered, but not set as default route</string>
+    <string name="settings_hce_default_active">Default HCE routing active (AID: %1$s)</string>
+    <string name="settings_hce_registered">HCE routing registered</string>
+    <string name="settings_active_card_label">Active emulated card: %1$s</string>
+    <string name="settings_active_card_none">No card added</string>
+    <string name="settings_active_card_hidden">Hidden</string>
+    <string name="settings_route_status">Default route: %1$s · Foreground priority: %2$s</string>
+    <string name="settings_default_wallet_suffix"> · Default wallet: %1$s</string>
+    <string name="settings_yes">Yes</string>
+    <string name="settings_no">No</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_action_default_wallet">Default wallet app</string>
+    <string name="settings_action_nfc_toggle">NFC settings</string>
+
+    <string name="settings_privacy_hide_title">Hide card name</string>
+    <string name="settings_privacy_hide_desc">Hides card names on card faces, dialogs, and Settings.</string>
+    <string name="settings_privacy_hide_enabled">Card names hidden</string>
+    <string name="settings_privacy_hide_disabled">Card names visible</string>
+    <string name="settings_bg_notif_title">Background tap notification</string>
+    <string name="settings_bg_notif_desc">Shows a notification when your card is tapped while the app is in the background.</string>
+    <string name="settings_bg_notif_enabled">Background tap notification enabled</string>
+    <string name="settings_bg_notif_disabled">Background tap notification disabled</string>
+    <string name="settings_action_enable_notif">Enable notifications</string>
+    <string name="settings_allow_locked_tap_title">Allow tap while locked</string>
+    <string name="settings_allow_locked_tap_desc">Allows tapping without unlocking your device. Turn off to require unlock before tapping.</string>
+    <string name="settings_allow_locked_tap_enabled">Locked-screen tap enabled</string>
+    <string name="settings_allow_locked_tap_disabled">Device unlock now required for tapping</string>
+
+    <string name="settings_apdu_log_title">APDU debug log</string>
+    <string name="settings_apdu_log_desc">Records complete HCE interaction traces locally (session, full command/response hex, and elapsed time).</string>
+    <string name="settings_apdu_log_enabled">Local APDU debug logging enabled</string>
+    <string name="settings_apdu_log_disabled">Local APDU debug logging disabled</string>
+
+    <string name="settings_anim_debug_title">Animation debug mode</string>
+    <string name="settings_anim_debug_desc">When enabled, double-tap Volume Down on the home screen to preview the tap-success animation and haptic feedback.</string>
+    <string name="settings_anim_debug_enabled">Enabled: double-tap Volume Down on home screen to preview</string>
+    <string name="settings_anim_debug_disabled">Animation debug mode disabled</string>
+
+    <string name="settings_log_section_title">Local interaction log</string>
+    <string name="settings_log_summary">%1$d lines · %2$d bytes</string>
+    <string name="settings_log_empty">No records yet</string>
+    <string name="settings_log_placeholder">Enable the switch above to record full APDU exchanges here.</string>
+    <string name="settings_action_export_log">Export log</string>
+    <string name="settings_log_cleared">Local debug log cleared</string>
+    <string name="settings_log_clear_failed">Clear failed: %1$s</string>
+    <string name="settings_log_export_success">Exported (%1$d bytes)</string>
+    <string name="settings_log_export_failed">Export failed: %1$s</string>
+    <string name="settings_log_export_open_error">Unable to open export file</string>
+    <string name="settings_dialog_clear_log_title">Clear debug log?</string>
+    <string name="settings_dialog_clear_log_message">This deletes all local APDU interaction records on this device and cannot be undone.</string>
+
+    <!-- AddCardActivity -->
+    <string name="add_card_title">Add HCE Card</string>
+    <string name="add_card_heading_reading">Tap to read HCE card</string>
+    <string name="add_card_heading_success">Read successful</string>
+    <string name="add_card_initial_progress">Hold the card near the back of your phone and keep it still</string>
+    <string name="add_card_reading_progress">Reading %1$s</string>
+    <string name="add_card_nfc_unsupported">This device does not support NFC</string>
+    <string name="add_card_nfc_disabled">Please turn on NFC first</string>
+    <string name="add_card_tap_instruction">Place your physical ISO-DEP smart card against the NFC area on the back of your phone.</string>
+    <string name="add_card_readonly_hint">Reading does not modify the physical card. Keep holding until all readable files finish.</string>
+    <string name="add_card_not_isodep">This is not an ISO-DEP CPU card</string>
+    <string name="add_card_tag_lost">Card moved away, please hold it close and keep still</string>
+    <string name="add_card_read_failed">Read failed, please try again</string>
+    <string name="add_card_save_failed">Encrypted save failed</string>
+    <string name="add_card_files_read">Read %1$d files</string>
+    <string name="add_card_empty_files_note">%1$s are emulated as empty binary files</string>
+    <string name="add_card_incomplete_warning">Some files could not be read. Please tap the card again for a complete copy.</string>
+    <string name="add_card_warning_6281">Some files returned checksum warning 6281; raw data was kept.</string>
+    <string name="add_card_saving">Encrypting and saving…</string>
+    <string name="add_card_save">Save HCE card</string>
+    <string name="add_card_save_partial">Save readable data</string>
+    <string name="add_card_retry">Scan again</string>
+</resources>

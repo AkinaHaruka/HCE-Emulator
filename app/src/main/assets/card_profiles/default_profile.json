@@ -1,0 +1,41 @@
+{
+  "id": "default",
+  "name": "Default ISO 7816 HCE Profile",
+  "rootPath": "3F00",
+  "aids": [
+    "53594E4A4F4E4553"
+  ],
+  "files": [
+    {
+      "path": "3F00",
+      "kind": "DIRECTORY",
+      "fallbackFci": "6F15840E315041592E5359532E4444463031A503880101"
+    },
+    { "path": "3F00:0001", "kind": "BINARY", "sfi": 1 },
+    { "path": "3F00:0015", "kind": "BINARY", "sfi": 21 },
+    {
+      "path": "3F00:1001",
+      "kind": "DIRECTORY",
+      "fallbackFci": "6F18840853594E4A4F4E4553A50C9F0801029F0C050000000000"
+    },
+    { "path": "3F00:1001:0001", "kind": "BINARY", "sfi": 1 },
+    { "path": "3F00:1001:0002", "kind": "BINARY", "sfi": 2 },
+    { "path": "3F00:1001:0003", "kind": "BINARY", "sfi": 3, "skipReadAsEmpty": true },
+    { "path": "3F00:1001:0004", "kind": "RECORD", "sfi": 4 },
+    { "path": "3F00:1001:0005", "kind": "RECORD", "sfi": 5 },
+    { "path": "3F00:1001:0006", "kind": "RECORD", "sfi": 6 },
+    { "path": "3F00:1001:0007", "kind": "RECORD", "sfi": 7 },
+    { "path": "3F00:1001:0008", "kind": "RECORD", "sfi": 8 },
+    { "path": "3F00:1001:0009", "kind": "BINARY", "sfi": 9 },
+    { "path": "3F00:1001:000A", "kind": "BINARY", "sfi": 10 },
+    { "path": "3F00:1001:000B", "kind": "BINARY", "sfi": 11 },
+    { "path": "3F00:1001:000C", "kind": "BINARY", "sfi": 12 },
+    { "path": "3F00:1001:000D", "kind": "BINARY", "sfi": 13 },
+    { "path": "3F00:1001:000E", "kind": "BINARY", "sfi": 14 },
+    { "path": "3F00:1001:000F", "kind": "BINARY", "sfi": 15 },
+    { "path": "3F00:1001:0010", "kind": "BINARY", "sfi": 16 },
+    { "path": "3F00:1001:0015", "kind": "BINARY", "sfi": 21 },
+    { "path": "3F00:1001:001E", "kind": "BINARY", "sfi": 30 },
+    { "path": "3F00:1001:0022", "kind": "BINARY", "skipReadAsEmpty": true }
+  ]
+}

@@ -1,0 +1,138 @@
+<resources>
+    <string name="app_name">eCard HCE</string>
+    <string name="hce_description">eCard HCE 卡模拟</string>
+
+    <!-- Common -->
+    <string name="action_back">返回</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_save">保存</string>
+    <string name="action_clear">清空</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_settings">设置</string>
+    <string name="action_open_nfc_settings">打开 NFC 设置</string>
+    <string name="error_generic_retry">操作失败，请重试</string>
+    <string name="error_unknown">未知错误</string>
+
+    <!-- Notification channel & background tap -->
+    <string name="notif_channel_tap_name">后台刷卡通知</string>
+    <string name="notif_channel_tap_desc">在后台刷卡时弹出通知提醒</string>
+    <string name="notif_tap_title">HCE卡已感应</string>
+    <string name="notif_tap_text">点击打开 eCard HCE</string>
+
+    <!-- MainActivity -->
+    <string name="home_title">HCE卡</string>
+    <string name="home_fab_add_card">＋  添加HCE卡</string>
+    <string name="home_empty_title">添加HCE卡</string>
+    <string name="home_empty_subtitle">将实体卡贴近手机背面</string>
+    <string name="home_empty_hint">开启 NFC 后读取卡片。卡片数据使用设备硬件密钥加密保存。</string>
+    <string name="home_status_waiting">靠近读卡器刷卡</string>
+    <string name="home_status_success">刷卡成功</string>
+    <string name="home_unread_files">未读取文件：%1$s</string>
+    <string name="home_warning_6281">原卡部分文件返回校验警告 6281，已保留读出的数据。</string>
+    <string name="home_action_change_artwork">更换卡面</string>
+    <string name="home_action_reset_artwork">恢复默认卡面</string>
+    <string name="home_action_rename_card">重命名</string>
+    <string name="home_action_delete_card">删除此卡</string>
+    <string name="home_action_set_default">设为默认</string>
+    <string name="home_action_already_default">已是默认卡</string>
+    <string name="home_action_copy_uid">UID:%1$s</string>
+    <string name="home_uid_copied">已复制 UID</string>
+    <string name="home_action_back_to_cards">返回选卡</string>
+    <string name="home_sheet_card_actions">卡片操作</string>
+    <string name="home_action_clear_local">清除本地卡片数据</string>
+    <string name="home_dialog_delete_title">删除这张HCE卡？</string>
+    <string name="home_dialog_delete_message_hidden">将删除当前选中的HCE卡数据和卡面。之后可以重新读取实体卡。</string>
+    <string name="home_dialog_delete_message">将删除“%1$s”的卡片数据和卡面。之后可以重新读取实体卡。</string>
+    <string name="home_dialog_rename_title">重命名HCE卡</string>
+    <string name="card_name_label">卡片名称</string>
+    <string name="card_name_placeholder">输入自定义名称</string>
+    <string name="home_dialog_clear_all_title">清除本地卡片数据？</string>
+    <string name="home_dialog_clear_all_message">将删除设备上保存的所有HCE卡数据与密钥。之后可以重新添加。</string>
+    <string name="card_artwork_content_desc">自定义HCE卡卡面</string>
+    <string name="error_image_too_large">请选择小于 12 MB 的图片</string>
+    <string name="error_image_open">无法打开图片</string>
+    <string name="error_image_unsupported">图片格式不支持</string>
+    <string name="error_image_read">无法读取图片</string>
+
+    <!-- SettingsActivity -->
+    <string name="settings_title">设置</string>
+    <string name="settings_hce_section_title">HCE 与 NFC 状态</string>
+    <string name="settings_hce_nfc_off">NFC 已关闭</string>
+    <string name="settings_hce_waiting_aid">等待注册 AID</string>
+    <string name="settings_hce_preferred_active">HCE 前台优先路由已生效（AID: %1$s）</string>
+    <string name="settings_hce_not_default">AID 已注册，但当前未设为默认路由</string>
+    <string name="settings_hce_default_active">HCE 默认路由已生效（AID: %1$s）</string>
+    <string name="settings_hce_registered">HCE 路由已注册</string>
+    <string name="settings_active_card_label">当前模拟卡片：%1$s</string>
+    <string name="settings_active_card_none">未添加卡片</string>
+    <string name="settings_active_card_hidden">已隐藏</string>
+    <string name="settings_route_status">默认路由：%1$s · 前台优先：%2$s</string>
+    <string name="settings_default_wallet_suffix"> · 默认钱包应用：%1$s</string>
+    <string name="settings_yes">是</string>
+    <string name="settings_no">否</string>
+    <string name="settings_on">已开启</string>
+    <string name="settings_off">未开启</string>
+    <string name="settings_action_default_wallet">默认钱包应用设置</string>
+    <string name="settings_action_nfc_toggle">NFC 开关设置</string>
+
+    <string name="settings_privacy_hide_title">隐藏卡名称</string>
+    <string name="settings_privacy_hide_desc">开启后，卡面、删除弹窗与设置页均不显示卡片名称。</string>
+    <string name="settings_privacy_hide_enabled">已隐藏卡名称</string>
+    <string name="settings_privacy_hide_disabled">已恢复显示卡名称</string>
+    <string name="settings_bg_notif_title">后台刷卡通知</string>
+    <string name="settings_bg_notif_desc">App 在后台刷卡时弹出通知提醒。</string>
+    <string name="settings_bg_notif_enabled">已开启后台刷卡通知</string>
+    <string name="settings_bg_notif_disabled">已关闭后台刷卡通知</string>
+    <string name="settings_action_enable_notif">开启通知权限</string>
+    <string name="settings_allow_locked_tap_title">允许不解锁刷卡</string>
+    <string name="settings_allow_locked_tap_desc">开启时无需解锁屏幕即可刷卡；关闭后仅在设备解锁后响应刷卡。</string>
+    <string name="settings_allow_locked_tap_enabled">已开启：允许不解锁刷卡</string>
+    <string name="settings_allow_locked_tap_disabled">已关闭：仅解锁后允许刷卡</string>
+
+    <string name="settings_apdu_log_title">APDU 调试日志</string>
+    <string name="settings_apdu_log_desc">开启后在本地记录完整的 HCE 交互流程（包含会话、完整命令与响应报文及耗时）。</string>
+    <string name="settings_apdu_log_enabled">已开启本地 APDU 调试日志</string>
+    <string name="settings_apdu_log_disabled">已关闭本地 APDU 调试日志</string>
+
+    <string name="settings_anim_debug_title">动画调试模式</string>
+    <string name="settings_anim_debug_desc">开启后，在主页双击音量下键可手动触发刷卡成功动画与短震动，便于预览效果。</string>
+    <string name="settings_anim_debug_enabled">已开启：回到主页双击音量下键可预览动画</string>
+    <string name="settings_anim_debug_disabled">已关闭动画调试模式</string>
+
+    <string name="settings_log_section_title">本地交互记录</string>
+    <string name="settings_log_summary">已记录 %1$d 行 · %2$d 字节</string>
+    <string name="settings_log_empty">暂无记录</string>
+    <string name="settings_log_placeholder">开启上方开关后，刷卡时的完整 APDU 交互流程会记录在此处。</string>
+    <string name="settings_action_export_log">导出日志</string>
+    <string name="settings_log_cleared">已清空本地调试日志</string>
+    <string name="settings_log_clear_failed">清空失败：%1$s</string>
+    <string name="settings_log_export_success">导出成功（%1$d 字节）</string>
+    <string name="settings_log_export_failed">导出失败：%1$s</string>
+    <string name="settings_log_export_open_error">无法打开导出文件</string>
+    <string name="settings_dialog_clear_log_title">清空调试日志？</string>
+    <string name="settings_dialog_clear_log_message">将删除设备上保存的所有本地 APDU 交互记录，此操作无法撤销。</string>
+
+    <!-- AddCardActivity -->
+    <string name="add_card_title">添加HCE卡</string>
+    <string name="add_card_heading_reading">贴一下，读取HCE卡</string>
+    <string name="add_card_heading_success">读取成功</string>
+    <string name="add_card_initial_progress">将卡片贴近手机背面，并保持不动</string>
+    <string name="add_card_reading_progress">读取 %1$s</string>
+    <string name="add_card_nfc_unsupported">此设备不支持 NFC</string>
+    <string name="add_card_nfc_disabled">请先打开 NFC 开关</string>
+    <string name="add_card_tap_instruction">请将支持 ISO-DEP 的实体智能卡贴到手机背面 NFC 感应区域。</string>
+    <string name="add_card_readonly_hint">读取不会修改实体卡。请保持贴卡，直到所有可读文件读取完成。</string>
+    <string name="add_card_not_isodep">这不是支持 ISO-DEP 的 CPU 卡片</string>
+    <string name="add_card_tag_lost">卡片移开了，请重新贴近并保持不动</string>
+    <string name="add_card_read_failed">读取失败，请重新贴卡</string>
+    <string name="add_card_save_failed">加密保存失败</string>
+    <string name="add_card_files_read">已读取 %1$d 个文件</string>
+    <string name="add_card_empty_files_note">%1$s 按空二进制文件模拟</string>
+    <string name="add_card_incomplete_warning">部分文件无法读取，当前卡片副本不完整。请重新贴卡读取。</string>
+    <string name="add_card_warning_6281">部分文件返回校验警告 6281，已保留原始数据。</string>
+    <string name="add_card_saving">正在加密保存…</string>
+    <string name="add_card_save">保存HCE卡</string>
+    <string name="add_card_save_partial">保存当前可读数据</string>
+    <string name="add_card_retry">重新读取</string>
+</resources>
