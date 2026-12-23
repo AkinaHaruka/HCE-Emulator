@@ -37,6 +37,8 @@
     <string name="home_action_set_default">设为默认</string>
     <string name="home_action_already_default">已是默认卡</string>
     <string name="home_action_copy_uid">UID:%1$s</string>
+    <string name="home_action_edit_ats">自定义 ATS</string>
+    <string name="home_dialog_ats_title">自定义 ATS</string>
     <string name="home_uid_copied">已复制 UID</string>
     <string name="home_action_back_to_cards">返回选卡</string>
     <string name="home_sheet_card_actions">卡片操作</string>
@@ -47,6 +49,10 @@
     <string name="home_dialog_rename_title">重命名HCE卡</string>
     <string name="card_name_label">卡片名称</string>
     <string name="card_name_placeholder">输入自定义名称</string>
+    <string name="card_ats_label">自定义 ATS（可选）</string>
+    <string name="card_ats_placeholder">00000000 + 历史字节，或从 T0 开始的完整 ATS</string>
+    <string name="card_ats_hint">留空使用系统默认 ATS；仅覆盖历史字节须以 00000000 开头后接 1–15 字节非全零历史字节。</string>
+    <string name="card_ats_invalid">ATS 格式无效（仅历史字节须以 00000000 开头，完整 ATS 须从 T0 开始且历史字节 ≤15 字节）</string>
     <string name="home_dialog_clear_all_title">清除本地卡片数据？</string>
     <string name="home_dialog_clear_all_message">将删除设备上保存的所有HCE卡数据与密钥。之后可以重新添加。</string>
     <string name="card_artwork_content_desc">自定义HCE卡卡面</string>

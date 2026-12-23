@@ -49,7 +49,7 @@ class CardReader(
         return last
     }
 
-    fun read(uid: String = "", progress: (String) -> Unit = {}): HceCard {
+    fun read(uid: String = "", ats: String = "", progress: (String) -> Unit = {}): HceCard {
         val files = profile.createTemplateFiles()
         val skipPaths = profile.emptyBinaryPaths
         files.forEachIndexed { index, f ->
@@ -79,6 +79,7 @@ class CardReader(
             addedAt = System.currentTimeMillis(),
             files = files,
             uid = uid,
+            ats = ats,
             profileId = profile.id
         )
     }

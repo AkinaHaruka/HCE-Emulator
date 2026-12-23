@@ -375,4 +375,14 @@ class ProtocolTest {
         assertEquals("HCE卡", defaultHceCardName("AB"))
         assertEquals("HCE卡 347E", defaultHceCardName("fe:6b:34:7e"))
     }
+
+    @Test fun readerPreservesCustomAtsAcrossDetachedCopies() {
+        val profile = loadDefaultProfile()
+        val e = CardEmulator(card(), profile)
+        val atsHex = "000000002090000000000004A1B2C3"
+        val imported = CardReader(profile) { raw -> e.execute(raw) }.read(uid = "FE6B347E", ats = atsHex)
+        assertEquals(atsHex, imported.ats)
+        assertEquals(atsHex, imported.detached().ats)
+        assertEquals(atsHex, imported.detachedWithoutArtwork().ats)
+    }
 }

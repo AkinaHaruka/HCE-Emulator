@@ -37,6 +37,8 @@
     <string name="home_action_set_default">Set as default</string>
     <string name="home_action_already_default">Default card</string>
     <string name="home_action_copy_uid">UID:%1$s</string>
+    <string name="home_action_edit_ats">Custom ATS</string>
+    <string name="home_dialog_ats_title">Custom ATS</string>
     <string name="home_uid_copied">UID copied</string>
     <string name="home_action_back_to_cards">All cards</string>
     <string name="home_sheet_card_actions">Card actions</string>
@@ -47,6 +49,10 @@
     <string name="home_dialog_rename_title">Rename HCE card</string>
     <string name="card_name_label">Card name</string>
     <string name="card_name_placeholder">Enter a custom name</string>
+    <string name="card_ats_label">Custom ATS (optional)</string>
+    <string name="card_ats_placeholder">00000000 + historical bytes, or full ATS from T0</string>
+    <string name="card_ats_hint">Leave blank for default ATS. Historical-only mode must start with 00000000 followed by 1–15 non-zero bytes.</string>
+    <string name="card_ats_invalid">Invalid ATS format (check T0 / 00000000 header and 1–15 historical bytes)</string>
     <string name="home_dialog_clear_all_title">Clear all local card data?</string>
     <string name="home_dialog_clear_all_message">This deletes all saved HCE card data and encryption keys on this device. You can add cards again later.</string>
     <string name="card_artwork_content_desc">Custom HCE card artwork</string>

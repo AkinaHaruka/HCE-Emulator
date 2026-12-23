@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.akinachan.ecard.R
+import com.akinachan.ecard.mipay.MiPayHceEnhanceProvider
 import com.akinachan.ecard.model.FileKind
 import com.akinachan.ecard.model.HceCard
 import com.akinachan.ecard.ui.components.HceCardFace
@@ -43,6 +44,8 @@ fun AddCardScreen(
     card: HceCard?,
     cardName: String,
     onCardNameChange: (String) -> Unit,
+    cardAts: String,
+    onCardAtsChange: (String) -> Unit,
     hideCardName: Boolean,
     emptyBinaryPaths: Set<String>,
     error: String?,
@@ -111,6 +114,7 @@ fun AddCardScreen(
                 Text(stringResource(R.string.add_card_readonly_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 HceCardFace(card.copy(displayName = cardName), hideCardName = hideCardName)
+                val atsError = cardAts.isNotBlank() && MiPayHceEnhanceProvider.normalizeAts(cardAts) == null
                 OutlinedTextField(
                     value = cardName,
                     onValueChange = onCardNameChange,
@@ -118,6 +122,23 @@ fun AddCardScreen(
                     enabled = !saving,
                     label = { Text(stringResource(R.string.card_name_label)) },
                     placeholder = { Text(stringResource(R.string.card_name_placeholder)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = cardAts,
+                    onValueChange = onCardAtsChange,
+                    singleLine = true,
+                    enabled = !saving,
+                    isError = atsError,
+                    label = { Text(stringResource(R.string.card_ats_label)) },
+                    placeholder = { Text(stringResource(R.string.card_ats_placeholder)) },
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (atsError) R.string.card_ats_invalid else R.string.card_ats_hint
+                            )
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
@@ -148,7 +169,7 @@ fun AddCardScreen(
                 }
                 Button(
                     onClick = save,
-                    enabled = !saving,
+                    enabled = !saving && !atsError,
                     shape = CircleShape,
                     modifier = Modifier.fillMaxWidth()
                 ) {

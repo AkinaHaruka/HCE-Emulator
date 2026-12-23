@@ -19,7 +19,9 @@ import com.akinachan.ecard.data.CardProfileRepository
 import com.akinachan.ecard.data.CardStore
 import com.akinachan.ecard.iso7816.CardReader
 import com.akinachan.ecard.iso7816.hex
+import com.akinachan.ecard.mipay.MiPayHceEnhanceProvider
 import com.akinachan.ecard.model.HceCard
+import com.akinachan.ecard.model.historicalBytesToAtsHex
 import com.akinachan.ecard.ui.screens.AddCardScreen
 import com.akinachan.ecard.ui.theme.ECardTheme
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,7 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private var saving by mutableStateOf(false)
     private var result by mutableStateOf<HceCard?>(null)
     private var cardName by mutableStateOf("")
+    private var cardAts by mutableStateOf("")
     private var error by mutableStateOf<String?>(null)
     private var hideCardName by mutableStateOf(false)
     private var emptyBinaryPaths by mutableStateOf<Set<String>>(emptySet())
@@ -61,6 +64,8 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     card = result,
                     cardName = cardName,
                     onCardNameChange = { cardName = it },
+                    cardAts = cardAts,
+                    onCardAtsChange = { cardAts = it },
                     hideCardName = hideCardName,
                     emptyBinaryPaths = emptyBinaryPaths,
                     error = error,
@@ -69,6 +74,7 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     retry = {
                         result = null
                         cardName = ""
+                        cardAts = ""
                         error = null
                         progress = getString(R.string.add_card_initial_progress)
                         startReader()
@@ -130,10 +136,11 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                         check(session == generation.get())
                         iso.connect()
                         iso.timeout = 5000
+                        val tagAts = historicalBytesToAtsHex(iso.historicalBytes)
                         CardReader(profile) { command ->
                             check(session == generation.get())
                             iso.transceive(command)
-                        }.read(uid = tagUid) { update ->
+                        }.read(uid = tagUid, ats = tagAts) { update ->
                             val clean = update.removePrefix("读取 ")
                             runOnUiThread {
                                 if (session == generation.get()) {
@@ -149,6 +156,7 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                 if (session == generation.get()) {
                     result = card
                     cardName = card.displayName
+                    cardAts = card.ats
                     adapter?.disableReaderMode(this@AddCardActivity)
                 }
             } catch (e: Exception) {
@@ -169,7 +177,19 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private fun saveCard() {
         val card = result ?: return
         val trimmed = cardName.trim()
-        val toSave = if (trimmed.isNotEmpty()) card.copy(displayName = trimmed) else card
+        val trimmedAts = cardAts.trim()
+        val normalizedAts = if (trimmedAts.isEmpty()) {
+            ""
+        } else {
+            MiPayHceEnhanceProvider.normalizeAts(trimmedAts) ?: run {
+                error = getString(R.string.card_ats_invalid)
+                return
+            }
+        }
+        val toSave = card.copy(
+            displayName = if (trimmed.isNotEmpty()) trimmed else card.displayName,
+            ats = normalizedAts
+        )
         lifecycleScope.launch {
             saving = true
             error = null

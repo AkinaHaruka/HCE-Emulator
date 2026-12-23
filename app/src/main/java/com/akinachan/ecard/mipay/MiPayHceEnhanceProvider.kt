@@ -47,6 +47,7 @@ class MiPayHceEnhanceProvider : ContentProvider() {
                             putString(KEY_CARD_ID, summary.id)
                             putString(KEY_CARD_NAME, formatCardName(summary))
                             normalizeUid(summary.uid)?.let { putString(KEY_CARD_UID, it) }
+                            normalizeAts(summary.ats)?.let { putString(KEY_CARD_ATS, it) }
                             if (summary.hasArtwork) {
                                 putString(
                                     KEY_COVER_URI,
@@ -130,7 +131,7 @@ class MiPayHceEnhanceProvider : ContentProvider() {
 
     companion object {
         private const val TAG = "MiPayHceEnhanceProvider"
-        const val PROTOCOL_VERSION = 1
+        const val PROTOCOL_VERSION = 2
 
         const val METHOD_GET_PROTOCOL_VERSION = "get_protocol_version"
         const val METHOD_GET_CARDS = "get_cards"
@@ -145,6 +146,7 @@ class MiPayHceEnhanceProvider : ContentProvider() {
         const val KEY_CARD_ID = "card_id"
         const val KEY_CARD_NAME = "card_name"
         const val KEY_CARD_UID = "card_uid"
+        const val KEY_CARD_ATS = "card_ats"
         const val KEY_COVER_URI = "cover_uri"
         const val KEY_AUTH_REQUIREMENT = "auth_requirement"
         const val KEY_ACCENT_COLOR = "accent_color"
@@ -162,11 +164,51 @@ class MiPayHceEnhanceProvider : ContentProvider() {
         internal fun formatCardName(summary: CardSummary): String =
             summary.displayName.trim().ifEmpty { summary.id }
 
+        private const val ZERO_HEADER_ATS_PREFIX_BYTES = 4
+        private const val MAX_ATS_HISTORICAL_BYTES = 15
+        private const val MAX_ATS_PAYLOAD_BYTES = 19
+
         internal fun normalizeUid(uid: String): String? {
             val cleaned = uid.filterNot { it.isWhitespace() || it == ':' || it == '-' }
             if (cleaned.length != 8 && cleaned.length != 14 && cleaned.length != 20) return null
             if (!cleaned.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) return null
             return cleaned.uppercase()
+        }
+
+        /**
+         * Validates and normalizes an ISO 14443-4 ATS hex payload starting at T0 (excluding TL).
+         * Matches MiPayHCE v2 constraints:
+         * - Historical-only mode (T0 == 0x00): fixed 4-byte `00000000` header + 1..15 non-all-zero bytes.
+         * - Full ATS mode (T0 != 0x00): 1..19 bytes, T0 bit7 == 0, valid interface byte count, 0..15 historical bytes.
+         */
+        fun normalizeAts(raw: String): String? {
+            val cleaned = raw.filterNot { it.isWhitespace() || it == ':' || it == '-' }.uppercase()
+            if (cleaned.isEmpty() || cleaned.length % 2 != 0) return null
+            if (!cleaned.all { it in '0'..'9' || it in 'A'..'F' }) return null
+            val byteLen = cleaned.length / 2
+            if (byteLen !in 1..MAX_ATS_PAYLOAD_BYTES) return null
+
+            val bytes = ByteArray(byteLen) { i ->
+                cleaned.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+            }
+            val t0 = bytes[0].toInt() and 0xFF
+            if (t0 == 0) {
+                val histLen = bytes.size - ZERO_HEADER_ATS_PREFIX_BYTES
+                val validPrefix = bytes.size > ZERO_HEADER_ATS_PREFIX_BYTES &&
+                    (0 until ZERO_HEADER_ATS_PREFIX_BYTES).all { bytes[it] == 0.toByte() }
+                val validHist = histLen in 1..MAX_ATS_HISTORICAL_BYTES &&
+                    (ZERO_HEADER_ATS_PREFIX_BYTES until bytes.size).any { bytes[it] != 0.toByte() }
+                return if (validPrefix && validHist) cleaned else null
+            }
+
+            if ((t0 and 0x80) != 0) return null
+            val headerLen = 1 +
+                (if ((t0 and 0x10) != 0) 1 else 0) +
+                (if ((t0 and 0x20) != 0) 1 else 0) +
+                (if ((t0 and 0x40) != 0) 1 else 0)
+            if (bytes.size < headerLen) return null
+            val histLen = bytes.size - headerLen
+            return if (histLen in 0..MAX_ATS_HISTORICAL_BYTES) cleaned else null
         }
 
         internal fun accentColorFor(colorIndex: Int): Int =

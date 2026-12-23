@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.akinachan.ecard.R
 import com.akinachan.ecard.hce.HceTapState
+import com.akinachan.ecard.mipay.MiPayHceEnhanceProvider
 import com.akinachan.ecard.model.CardWallet
 import com.akinachan.ecard.model.HceCard
 import com.akinachan.ecard.ui.components.WalletCardStage
@@ -70,6 +71,7 @@ fun HomeScreen(
     openSettings: () -> Unit,
     selectCard: (String) -> Unit,
     renameCard: (String, String) -> Unit,
+    updateCardAts: (String, String) -> Unit,
     deleteCard: (String) -> Unit,
     clearAllData: () -> Unit,
     resetArtwork: (String) -> Unit,
@@ -82,6 +84,8 @@ fun HomeScreen(
     var artworkTargetId by remember { mutableStateOf<String?>(null) }
     var renamingCard by remember { mutableStateOf<HceCard?>(null) }
     var renameText by remember { mutableStateOf("") }
+    var editingAtsCard by remember { mutableStateOf<HceCard?>(null) }
+    var atsText by remember { mutableStateOf("") }
     var deletingCard by remember { mutableStateOf<HceCard?>(null) }
     var clearingAll by remember { mutableStateOf(false) }
 
@@ -283,6 +287,14 @@ fun HomeScreen(
                                     Toast.makeText(context, R.string.home_uid_copied, Toast.LENGTH_SHORT).show()
                                 }
                             )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_action_edit_ats)) },
+                                onClick = {
+                                    onDismiss()
+                                    editingAtsCard = target
+                                    atsText = target.ats
+                                }
+                            )
                             HorizontalDivider()
                             DropdownMenuItem(
                                 text = {
@@ -335,6 +347,53 @@ fun HomeScreen(
             },
             dismissButton = {
                 TextButton(onClick = { renamingCard = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        )
+    }
+
+    editingAtsCard?.let { target ->
+        val atsInvalid = atsText.isNotBlank() && MiPayHceEnhanceProvider.normalizeAts(atsText) == null
+        AlertDialog(
+            onDismissRequest = { editingAtsCard = null },
+            title = { Text(stringResource(R.string.home_dialog_ats_title)) },
+            text = {
+                OutlinedTextField(
+                    value = atsText,
+                    onValueChange = { atsText = it },
+                    singleLine = true,
+                    isError = atsInvalid,
+                    label = { Text(stringResource(R.string.card_ats_label)) },
+                    placeholder = { Text(stringResource(R.string.card_ats_placeholder)) },
+                    supportingText = {
+                        Text(
+                            stringResource(
+                                if (atsInvalid) R.string.card_ats_invalid else R.string.card_ats_hint
+                            )
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !atsInvalid,
+                    onClick = {
+                        val normalized = if (atsText.isBlank()) {
+                            ""
+                        } else {
+                            MiPayHceEnhanceProvider.normalizeAts(atsText).orEmpty()
+                        }
+                        updateCardAts(target.id, normalized)
+                        editingAtsCard = null
+                    }
+                ) {
+                    Text(stringResource(R.string.action_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingAtsCard = null }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }

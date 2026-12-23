@@ -88,6 +88,7 @@ class CardStore private constructor(context: Context) {
                 id = card.id,
                 displayName = card.displayName,
                 uid = card.uid,
+                ats = card.ats,
                 hasArtwork = card.artwork?.isNotEmpty() == true,
                 artworkHash = card.artwork?.contentHashCode() ?: 0,
                 colorIndex = index
@@ -152,6 +153,13 @@ class CardStore private constructor(context: Context) {
         saveWallet(wallet)
     }
 
+    @Synchronized fun updateAts(cardId: String, ats: String) {
+        val wallet = loadWallet()
+        val target = wallet.cards.find { it.id == cardId } ?: error("卡片已删除")
+        target.ats = ats
+        saveWallet(wallet)
+    }
+
     @Synchronized fun artwork(cardId: String, bytes: ByteArray?) {
         val wallet = loadWallet()
         val target = wallet.cards.find { it.id == cardId } ?: error("卡片已删除")
@@ -199,6 +207,7 @@ class CardStore private constructor(context: Context) {
         put("name", card.displayName)
         put("addedAt", card.addedAt)
         put("uid", card.uid)
+        put("ats", card.ats)
         put("profileId", card.profileId)
         put("artwork", card.artwork?.hex() ?: JSONObject.NULL)
         put("files", JSONArray().apply {
@@ -253,6 +262,7 @@ class CardStore private constructor(context: Context) {
             files = files,
             id = json.getString("id"),
             uid = json.getString("uid"),
+            ats = json.optString("ats", ""),
             profileId = profileId
         )
     }

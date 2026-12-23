@@ -1,5 +1,6 @@
 package com.akinachan.ecard.model
 
+import com.akinachan.ecard.iso7816.hex
 import java.util.UUID
 
 enum class FileKind { DIRECTORY, BINARY, RECORD, UNKNOWN }
@@ -33,6 +34,7 @@ data class HceCard(
     val files: MutableList<CardFile>,
     val id: String = UUID.randomUUID().toString(),
     val uid: String = "",
+    var ats: String = "",
     val profileId: String = "default"
 ) {
     fun detached(): HceCard = copy(
@@ -61,6 +63,7 @@ data class CardSummary(
     val id: String,
     val displayName: String,
     val uid: String,
+    val ats: String = "",
     val hasArtwork: Boolean,
     val artworkHash: Int,
     val colorIndex: Int
@@ -69,4 +72,15 @@ data class CardSummary(
 fun defaultHceCardName(uid: String = ""): String {
     val cleaned = uid.filter { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
     return if (cleaned.length >= 4) "HCE卡 ${cleaned.takeLast(4).uppercase()}" else "HCE卡"
+}
+
+/**
+ * Formats Android IsoDep.historicalBytes (NFC-A ATS historical bytes) into MiPayHCE v2
+ * historical-bytes-only ATS hex: fixed 4-byte zero header `00000000` + 1..15 non-zero bytes.
+ * Returns empty string if null, empty, >15 bytes, or all zeros (falls back to default ATS).
+ */
+fun historicalBytesToAtsHex(historicalBytes: ByteArray?): String {
+    if (historicalBytes == null || historicalBytes.size !in 1..15) return ""
+    if (historicalBytes.none { it != 0.toByte() }) return ""
+    return "00000000" + historicalBytes.hex()
 }
