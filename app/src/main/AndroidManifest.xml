@@ -54,6 +54,32 @@
             android:authorities="${applicationId}.mipayhce.enhance"
             android:exported="true" />
 
+        <service
+            android:name=".mipaykit.service.MiPayHceKitDebugService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.akinachan.mipayhce.kit.ACTION_MODULE_SERVICE" />
+            </intent-filter>
+            <meta-data
+                android:name="com.akinachan.mipayhce.kit.version"
+                android:value="1" />
+            <meta-data
+                android:name="com.akinachan.mipayhce.kit.name"
+                android:value="@string/mipay_kit_module_name" />
+            <meta-data
+                android:name="com.akinachan.mipayhce.kit.description"
+                android:value="@string/mipay_kit_module_desc" />
+            <meta-data
+                android:name="com.akinachan.mipayhce.kit.recommended_scope"
+                android:value="${applicationId}" />
+        </service>
+
+        <activity
+            android:name=".mipaykit.ui.MiPayKitLaunchTestActivity"
+            android:exported="true"
+            android:label="@string/mipay_kit_launch_test_title"
+            android:theme="@style/Theme.ECard" />
+
         <activity android:name=".ui.AddCardActivity" android:exported="false" />
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity

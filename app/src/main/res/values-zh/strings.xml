@@ -141,4 +141,93 @@
     <string name="add_card_save">保存HCE卡</string>
     <string name="add_card_save_partial">保存当前可读数据</string>
     <string name="add_card_retry">重新读取</string>
+
+    <!-- MiPayHCEKit Module & Debug UI -->
+    <string name="mipay_kit_module_name">eCard HCE 增强调试</string>
+    <string name="mipay_kit_module_desc">调试 MiPayHCEKit 事件日志、余额显示、交易结果动画与特权拉起 Activity。</string>
+    <string name="settings_tab_general">常规设置</string>
+    <string name="settings_tab_mipay_kit">MiPayHCEKit 调试</string>
+
+    <string name="mipay_kit_status_title">MiPayHCEKit 连接状态</string>
+    <string name="mipay_kit_connected">已连接（API v%1$d）</string>
+    <string name="mipay_kit_disconnected">未连接（请在 MiPayHCE「模块」页启用本模块）</string>
+    <string name="mipay_kit_scope_hint">动态作用域 · 推荐自身（%1$s）</string>
+    <string name="mipay_kit_active_card">当前 MiPay 选中卡：%1$s</string>
+    <string name="mipay_kit_active_card_none">无</string>
+    <string name="mipay_kit_last_result">最近调用：%1$s</string>
+
+    <string name="mipay_kit_card_selector_title">选择卡片</string>
+    <string name="mipay_kit_card_selector_empty">暂无卡片。请先添加卡片或等待 MiPayHCEKit 回调。</string>
+    <string name="mipay_kit_card_chip_label">%1$s (%2$d)</string>
+    <string name="mipay_kit_card_local_badge">本地卡片</string>
+    <string name="mipay_kit_card_external_badge">外部 / 标准卡</string>
+
+    <string name="mipay_kit_balance_title">余额显示设置</string>
+    <string name="mipay_kit_balance_show_title">在 MiPay 中显示余额</string>
+    <string name="mipay_kit_balance_show_desc">覆盖该卡片在 MiPay 原生界面的余额栏（支持负数或大额数值）。</string>
+    <string name="mipay_kit_balance_label">余额（元）</string>
+    <string name="mipay_kit_balance_placeholder">例如 25.80 或 -5.00</string>
+    <string name="mipay_kit_balance_invalid">金额格式无效（最多两位小数）</string>
+    <string name="mipay_kit_recharge_show_title">显示充值按钮</string>
+    <string name="mipay_kit_recharge_show_desc">在卡片余额栏显示充值按钮，点击可触发 onChargeButtonPressed。</string>
+    <string name="mipay_kit_balance_save_sync">保存并同步余额</string>
+    <string name="mipay_kit_balance_saved_local">已保存余额配置（Kit 连接后自动同步）</string>
+    <string name="mipay_kit_balance_synced">余额同步结果：%1$s</string>
+
+    <string name="mipay_kit_tx_title">交易结果动画设置</string>
+    <string name="mipay_kit_tx_activated_title">onCardActived（进入读卡器磁场）</string>
+    <string name="mipay_kit_tx_activated_desc">收到 onCardActived 回调时自动触发。</string>
+    <string name="mipay_kit_tx_deactivated_title">onCardDeactived（离开读卡器磁场）</string>
+    <string name="mipay_kit_tx_deactivated_desc">收到 onCardDeactived 回调时自动触发。</string>
+    <string name="mipay_kit_tx_enable">启用自动触发</string>
+    <string name="mipay_kit_tx_success">成功</string>
+    <string name="mipay_kit_tx_failure">失败</string>
+    <string name="mipay_kit_tx_amount_label">交易金额（元，可选）</string>
+    <string name="mipay_kit_tx_amount_placeholder">留空则隐藏金额</string>
+    <string name="mipay_kit_tx_amount_invalid">金额格式无效（最多两位小数）</string>
+    <string name="mipay_kit_tx_message_label">自定义提示文案（可选）</string>
+    <string name="mipay_kit_tx_message_placeholder">例如 消费成功</string>
+    <string name="mipay_kit_tx_test_now">立即测试</string>
+    <string name="mipay_kit_tx_save_rules">保存交易结果规则</string>
+    <string name="mipay_kit_tx_rules_saved">已保存交易结果规则</string>
+    <string name="mipay_kit_tx_test_result">测试 %1$s：%2$s</string>
+
+    <string name="mipay_kit_launch_title">特权拉起 Activity 测试</string>
+    <string name="mipay_kit_launch_desc">通过 com.android.nfc 调用 IMiPayHCEKitHost.startActivity。目标包名须为自身或当前生效作用域内包名。</string>
+    <string name="mipay_kit_launch_preset_test">测试落地页</string>
+    <string name="mipay_kit_launch_preset_home">主页</string>
+    <string name="mipay_kit_launch_preset_custom">自定义</string>
+    <string name="mipay_kit_launch_pkg_label">目标包名</string>
+    <string name="mipay_kit_launch_cls_label">目标 Activity 类名</string>
+    <string name="mipay_kit_launch_delay_label">延迟 %1$d 秒</string>
+    <string name="mipay_kit_launch_delay_now">立即（0s）</string>
+    <string name="mipay_kit_launch_on_charge_title">点击充值按钮时自动拉起</string>
+    <string name="mipay_kit_launch_on_charge_desc">收到 onChargeButtonPressed 回调时自动拉起上方目标 Activity。</string>
+    <string name="mipay_kit_launch_button">通过 Kit 拉起</string>
+    <string name="mipay_kit_launch_cancel">取消倒计时（%1$ds）</string>
+    <string name="mipay_kit_launch_scheduled">将在 %1$d 秒后拉起（可切到后台测试 BAL）</string>
+    <string name="mipay_kit_launch_cancelled">已取消延迟拉起</string>
+    <string name="mipay_kit_launch_result">拉起 Activity：%1$s</string>
+    <string name="mipay_kit_launch_empty_component">目标包名与 Activity 类名不能为空</string>
+
+    <string name="mipay_kit_events_title">事件记录</string>
+    <string name="mipay_kit_events_filter_card">当前卡片 (%1$d)</string>
+    <string name="mipay_kit_events_filter_module">模块事件 (%1$d)</string>
+    <string name="mipay_kit_events_filter_all">全部 (%1$d)</string>
+    <string name="mipay_kit_events_clear_current">清空当前</string>
+    <string name="mipay_kit_events_clear_all">清空全部</string>
+    <string name="mipay_kit_events_cleared">已清空事件记录</string>
+    <string name="mipay_kit_events_empty">当前筛选条件下暂无 MiPayHCEKit 事件记录。</string>
+    <string name="mipay_kit_events_module_label">模块</string>
+
+    <!-- MiPayKitLaunchTestActivity -->
+    <string name="mipay_kit_launch_test_title">MiPayHCEKit 拉起测试</string>
+    <string name="mipay_kit_launch_test_success">已通过 MiPayHCEKit 成功拉起 Activity</string>
+    <string name="mipay_kit_launch_test_source">触发来源：%1$s</string>
+    <string name="mipay_kit_launch_test_source_unknown">未知</string>
+    <string name="mipay_kit_launch_test_component">目标组件：%1$s</string>
+    <string name="mipay_kit_launch_test_card_id">卡片 ID：%1$s</string>
+    <string name="mipay_kit_launch_test_sent_at">发起时间：%1$s</string>
+    <string name="mipay_kit_launch_test_arrived_at">到达时间：%1$s</string>
+    <string name="mipay_kit_launch_test_close">关闭</string>
 </resources>

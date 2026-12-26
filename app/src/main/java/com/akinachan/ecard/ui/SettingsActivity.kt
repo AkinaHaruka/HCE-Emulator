@@ -13,8 +13,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.akinachan.ecard.R
@@ -24,6 +26,9 @@ import com.akinachan.ecard.data.CardStore
 import com.akinachan.ecard.diagnostics.HceDebugLogger
 import com.akinachan.ecard.diagnostics.TapWakeNotifier
 import com.akinachan.ecard.hce.HceConfiguration
+import com.akinachan.ecard.mipaykit.runtime.MiPayHceKitDebugRuntime
+import com.akinachan.ecard.mipaykit.ui.createMiPayKitDebugCallbacks
+import com.akinachan.ecard.model.CardSummary
 import com.akinachan.ecard.ui.screens.SettingsScreen
 import com.akinachan.ecard.ui.screens.SettingsUiState
 import com.akinachan.ecard.ui.theme.ECardTheme
@@ -33,6 +38,7 @@ import kotlinx.coroutines.withContext
 
 class SettingsActivity : ComponentActivity() {
     private var uiState by mutableStateOf(SettingsUiState())
+    private var cardSummaries by mutableStateOf<List<CardSummary>>(emptyList())
 
     private val defaultWalletLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
     private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -64,6 +70,7 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         TapWakeNotifier.createChannel(this)
+        MiPayHceKitDebugRuntime.ensureInitialized(this)
         uiState = uiState.copy(
             primaryAid = CardProfileRepository.defaultProfile(this).primaryAid.orEmpty(),
             debugEnabled = AppPreferences.isDebugLogEnabled(this),
@@ -74,9 +81,17 @@ class SettingsActivity : ComponentActivity() {
             notifGranted = TapWakeNotifier.canPostNotifications(this)
         )
         setContent {
+            val kitState by MiPayHceKitDebugRuntime.state.collectAsState()
+            val kitCallbacks = remember {
+                createMiPayKitDebugCallbacks(this@SettingsActivity, lifecycleScope) { msg ->
+                    uiState = uiState.copy(statusMessage = msg)
+                }
+            }
             ECardTheme {
                 SettingsScreen(
                     state = uiState,
+                    kitState = kitState,
+                    cardSummaries = cardSummaries,
                     back = { finish() },
                     openDefaultWalletSettings = { openDefaultWalletSettings() },
                     openNfcSettings = { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) },
@@ -137,7 +152,8 @@ class SettingsActivity : ComponentActivity() {
                     },
                     onRefresh = { reloadLog() },
                     onClear = { clearLog() },
-                    onExportUri = { uri -> exportLog(uri) }
+                    onExportUri = { uri -> exportLog(uri) },
+                    kitCallbacks = kitCallbacks
                 )
             }
         }
@@ -216,10 +232,14 @@ class SettingsActivity : ComponentActivity() {
 
     private fun reloadActiveCard() {
         lifecycleScope.launch {
-            val summary = withContext(Dispatchers.IO) {
-                runCatching { CardStore.get(this@SettingsActivity).load() }.getOrNull()?.displayName
+            val (summary, summaries) = withContext(Dispatchers.IO) {
+                val store = CardStore.get(this@SettingsActivity)
+                val activeName = runCatching { store.load() }.getOrNull()?.displayName
+                val list = runCatching { store.loadCardSummaries() }.getOrDefault(emptyList())
+                activeName to list
             }
             uiState = uiState.copy(activeCardSummary = summary)
+            cardSummaries = summaries
         }
     }
 

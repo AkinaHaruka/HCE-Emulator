@@ -141,4 +141,93 @@
     <string name="add_card_save">Save HCE card</string>
     <string name="add_card_save_partial">Save readable data</string>
     <string name="add_card_retry">Scan again</string>
+
+    <!-- MiPayHCEKit Module & Debug UI -->
+    <string name="mipay_kit_module_name">eCard HCE Kit</string>
+    <string name="mipay_kit_module_desc">Debug MiPayHCEKit events, balance display, transaction results, and privileged Activity launch.</string>
+    <string name="settings_tab_general">General</string>
+    <string name="settings_tab_mipay_kit">MiPayHCEKit Debug</string>
+
+    <string name="mipay_kit_status_title">MiPayHCEKit Status</string>
+    <string name="mipay_kit_connected">Connected (API v%1$d)</string>
+    <string name="mipay_kit_disconnected">Disconnected (enable this module in MiPayHCE)</string>
+    <string name="mipay_kit_scope_hint">Dynamic scope · Recommends self (%1$s)</string>
+    <string name="mipay_kit_active_card">Active MiPay card: %1$s</string>
+    <string name="mipay_kit_active_card_none">None</string>
+    <string name="mipay_kit_last_result">Last action: %1$s</string>
+
+    <string name="mipay_kit_card_selector_title">Select Card</string>
+    <string name="mipay_kit_card_selector_empty">No cards yet. Add a card or wait for a MiPayHCEKit callback.</string>
+    <string name="mipay_kit_card_chip_label">%1$s (%2$d)</string>
+    <string name="mipay_kit_card_local_badge">Local card</string>
+    <string name="mipay_kit_card_external_badge">External / Standard</string>
+
+    <string name="mipay_kit_balance_title">Balance Display</string>
+    <string name="mipay_kit_balance_show_title">Show balance in MiPay</string>
+    <string name="mipay_kit_balance_show_desc">Overrides the MiPay balance bar for the selected card (supports negative or large values).</string>
+    <string name="mipay_kit_balance_label">Balance (Yuan)</string>
+    <string name="mipay_kit_balance_placeholder">e.g. 25.80 or -5.00</string>
+    <string name="mipay_kit_balance_invalid">Invalid amount (max 2 decimal places)</string>
+    <string name="mipay_kit_recharge_show_title">Show recharge button</string>
+    <string name="mipay_kit_recharge_show_desc">Displays the recharge button on the card to trigger onChargeButtonPressed.</string>
+    <string name="mipay_kit_balance_save_sync">Save &amp; Sync Balance</string>
+    <string name="mipay_kit_balance_saved_local">Balance config saved (will sync when Kit connects)</string>
+    <string name="mipay_kit_balance_synced">Balance synced: %1$s</string>
+
+    <string name="mipay_kit_tx_title">Transaction Result Animation</string>
+    <string name="mipay_kit_tx_activated_title">onCardActived</string>
+    <string name="mipay_kit_tx_activated_desc">Triggered when the card enters the reader RF field.</string>
+    <string name="mipay_kit_tx_deactivated_title">onCardDeactived</string>
+    <string name="mipay_kit_tx_deactivated_desc">Triggered when the card leaves the reader RF field.</string>
+    <string name="mipay_kit_tx_enable">Enable auto trigger</string>
+    <string name="mipay_kit_tx_success">Success</string>
+    <string name="mipay_kit_tx_failure">Failure</string>
+    <string name="mipay_kit_tx_amount_label">Amount in Yuan (optional)</string>
+    <string name="mipay_kit_tx_amount_placeholder">Leave blank to hide amount</string>
+    <string name="mipay_kit_tx_amount_invalid">Invalid amount (max 2 decimal places)</string>
+    <string name="mipay_kit_tx_message_label">Custom message (optional)</string>
+    <string name="mipay_kit_tx_message_placeholder">e.g. Payment succeeded</string>
+    <string name="mipay_kit_tx_test_now">Test Now</string>
+    <string name="mipay_kit_tx_save_rules">Save Transaction Rules</string>
+    <string name="mipay_kit_tx_rules_saved">Transaction rules saved</string>
+    <string name="mipay_kit_tx_test_result">Test %1$s: %2$s</string>
+
+    <string name="mipay_kit_launch_title">Privileged Launch Activity Test</string>
+    <string name="mipay_kit_launch_desc">Calls IMiPayHCEKitHost.startActivity via com.android.nfc. Target package must be this app or inside the active scope.</string>
+    <string name="mipay_kit_launch_preset_test">Test Page</string>
+    <string name="mipay_kit_launch_preset_home">Home</string>
+    <string name="mipay_kit_launch_preset_custom">Custom</string>
+    <string name="mipay_kit_launch_pkg_label">Target package</string>
+    <string name="mipay_kit_launch_cls_label">Target Activity class</string>
+    <string name="mipay_kit_launch_delay_label">Delay: %1$ds</string>
+    <string name="mipay_kit_launch_delay_now">Now (0s)</string>
+    <string name="mipay_kit_launch_on_charge_title">Launch on Recharge button</string>
+    <string name="mipay_kit_launch_on_charge_desc">Automatically launches the target Activity when onChargeButtonPressed fires.</string>
+    <string name="mipay_kit_launch_button">Launch via Kit</string>
+    <string name="mipay_kit_launch_cancel">Cancel (%1$ds)</string>
+    <string name="mipay_kit_launch_scheduled">Scheduled launch in %1$ds (you may background the app to test BAL)</string>
+    <string name="mipay_kit_launch_cancelled">Scheduled launch cancelled</string>
+    <string name="mipay_kit_launch_result">Launch Activity: %1$s</string>
+    <string name="mipay_kit_launch_empty_component">Package and Activity class cannot be empty</string>
+
+    <string name="mipay_kit_events_title">Event Log</string>
+    <string name="mipay_kit_events_filter_card">Current card (%1$d)</string>
+    <string name="mipay_kit_events_filter_module">Module (%1$d)</string>
+    <string name="mipay_kit_events_filter_all">All (%1$d)</string>
+    <string name="mipay_kit_events_clear_current">Clear Current</string>
+    <string name="mipay_kit_events_clear_all">Clear All</string>
+    <string name="mipay_kit_events_cleared">Event log cleared</string>
+    <string name="mipay_kit_events_empty">No MiPayHCEKit events recorded for this filter yet.</string>
+    <string name="mipay_kit_events_module_label">Module</string>
+
+    <!-- MiPayKitLaunchTestActivity -->
+    <string name="mipay_kit_launch_test_title">MiPayHCEKit Launch Test</string>
+    <string name="mipay_kit_launch_test_success">Activity Launched via MiPayHCEKit</string>
+    <string name="mipay_kit_launch_test_source">Source: %1$s</string>
+    <string name="mipay_kit_launch_test_source_unknown">Unknown</string>
+    <string name="mipay_kit_launch_test_component">Target: %1$s</string>
+    <string name="mipay_kit_launch_test_card_id">Card ID: %1$s</string>
+    <string name="mipay_kit_launch_test_sent_at">Dispatched at: %1$s</string>
+    <string name="mipay_kit_launch_test_arrived_at">Arrived at: %1$s</string>
+    <string name="mipay_kit_launch_test_close">Close</string>
 </resources>
