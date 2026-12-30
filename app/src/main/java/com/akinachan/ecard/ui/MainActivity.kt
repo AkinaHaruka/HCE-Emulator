@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
                     selectCard = { id -> mutate { CardStore.get(this).select(id) } },
                     renameCard = { id, name -> mutate { CardStore.get(this).rename(id, name) } },
                     updateCardAts = { id, ats -> mutate { CardStore.get(this).updateAts(id, ats) } },
+                    replaceCard = { id -> startActivity(AddCardActivity.createReplaceIntent(this, id)) },
                     deleteCard = { id -> mutate { CardStore.get(this).delete(id) } },
                     clearAllData = { mutate { CardStore.get(this).deleteAll() } },
                     resetArtwork = { id -> mutate { CardStore.get(this).artwork(id, null) } },

@@ -59,6 +59,22 @@ data class CardWallet(
     val activeCard: HceCard? get() = cards.find { it.id == selectedId } ?: cards.firstOrNull()
 
     fun detached(): CardWallet = CardWallet(cards.map { it.detached() }, selectedId)
+
+    fun replaceCard(cardId: String, replacement: HceCard): CardWallet {
+        val index = cards.indexOfFirst { it.id == cardId }
+        check(index >= 0) { "卡片已删除" }
+        val existing = cards[index]
+        val updated = existing.copy(
+            displayName = replacement.displayName.trim().ifEmpty { existing.displayName },
+            files = replacement.files.map { it.detached() }.toMutableList(),
+            uid = replacement.uid,
+            ats = replacement.ats,
+            profileId = replacement.profileId,
+            artwork = existing.artwork?.copyOf()
+        )
+        val nextCards = cards.toMutableList().apply { this[index] = updated }
+        return CardWallet(nextCards, selectedId)
+    }
 }
 
 data class CardSummary(

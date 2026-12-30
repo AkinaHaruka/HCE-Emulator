@@ -483,6 +483,56 @@ class ProtocolTest {
         assertNotNull(c2.artwork)
     }
 
+    @Test fun walletReplaceCardPreservesMetadataAndUpdatesDataDetached() {
+        val originalFiles = mutableListOf(CardFile("3F00:0001", FileKind.BINARY, hexBytes("1122"), sfi = 1))
+        val c1 = card().copy(id = "card-1", displayName = "卡1", addedAt = 100L, artwork = byteArrayOf(1, 2), uid = "AAAA", ats = "0000000011", profileId = "p1", files = originalFiles)
+        val c2 = card().copy(id = "card-2", displayName = "卡2", addedAt = 200L)
+        val wallet = CardWallet(listOf(c1, c2), selectedId = "card-2")
+
+        val replacementFiles = mutableListOf(CardFile("3F00:0001", FileKind.BINARY, hexBytes("AABB"), sfi = 1))
+        val replacement = HceCard(
+            displayName = "新卡名",
+            addedAt = 999L,
+            artwork = byteArrayOf(9, 9),
+            files = replacementFiles,
+            id = "new-id",
+            uid = "BBBB",
+            ats = "0000000022",
+            profileId = "p2"
+        )
+
+        val updatedWallet = wallet.replaceCard("card-1", replacement)
+        assertEquals("card-2", updatedWallet.selectedId)
+        assertEquals(listOf("card-1", "card-2"), updatedWallet.cards.map { it.id })
+        val replaced = updatedWallet.cards[0]
+        assertEquals("card-1", replaced.id)
+        assertEquals(100L, replaced.addedAt)
+        assertArrayEquals(byteArrayOf(1, 2), replaced.artwork)
+        assertEquals("新卡名", replaced.displayName)
+        assertEquals("BBBB", replaced.uid)
+        assertEquals("0000000022", replaced.ats)
+        assertEquals("p2", replaced.profileId)
+        assertArrayEquals(hexBytes("AABB"), replaced.files.first().bytes)
+
+        // Mutating replacement source must not affect wallet copy
+        replacementFiles.first().bytes[0] = 0x00
+        replacement.artwork!![0] = 0x00
+        assertArrayEquals(hexBytes("AABB"), replaced.files.first().bytes)
+        assertArrayEquals(byteArrayOf(1, 2), replaced.artwork)
+
+        // Blank displayName falls back to existing name
+        val blankNameWallet = updatedWallet.replaceCard("card-1", replacement.copy(displayName = "   "))
+        assertEquals("新卡名", blankNameWallet.cards[0].displayName)
+
+        // Missing cardId throws IllegalStateException
+        try {
+            wallet.replaceCard("missing", replacement)
+            fail("Expected IllegalStateException for missing cardId")
+        } catch (_: IllegalStateException) {
+            // expected
+        }
+    }
+
     @Test fun hceTapStateTriggersOncePerSessionUntilDeactivated() {
         HceTapState.resetForTest()
         assertEquals(0L, HceTapState.tapEvents.value.sequence)

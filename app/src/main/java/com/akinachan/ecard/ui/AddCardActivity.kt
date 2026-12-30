@@ -1,5 +1,6 @@
 package com.akinachan.ecard.ui
 
+import android.content.Context
 import android.content.Intent
 import android.nfc.NfcAdapter
 import android.nfc.Tag
@@ -42,6 +43,11 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private var error by mutableStateOf<String?>(null)
     private var hideCardName by mutableStateOf(false)
     private var emptyBinaryPaths by mutableStateOf<Set<String>>(emptySet())
+    private var replaceCardId: String? = null
+    private val isReplaceMode: Boolean get() = replaceCardId != null
+    @Volatile private var existingName: String = ""
+    @Volatile private var existingArtwork: ByteArray? = null
+    @Volatile private var existingProfileId: String = CardProfileRepository.DEFAULT_PROFILE_ID
     private val inFlight = AtomicBoolean(false)
     private val generation = AtomicLong(0)
     @Volatile private var activeTag: IsoDep? = null
@@ -50,9 +56,24 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        replaceCardId = intent.getStringExtra(EXTRA_REPLACE_CARD_ID)?.takeIf { it.isNotBlank() }
         progress = getString(R.string.add_card_initial_progress)
         hideCardName = AppPreferences.isHideCardName(this)
         emptyBinaryPaths = CardProfileRepository.defaultProfile(this).emptyBinaryPaths
+        val targetReplaceId = replaceCardId
+        if (targetReplaceId != null) {
+            lifecycleScope.launch {
+                val existing = withContext(Dispatchers.IO) {
+                    CardStore.get(this@AddCardActivity).loadWallet().cards.find { it.id == targetReplaceId }
+                }
+                if (existing != null) {
+                    existingName = existing.displayName
+                    existingArtwork = existing.artwork?.copyOf()
+                    existingProfileId = existing.profileId
+                    emptyBinaryPaths = CardProfileRepository.getProfile(this@AddCardActivity, existingProfileId).emptyBinaryPaths
+                }
+            }
+        }
         setContent {
             ECardTheme {
                 AddCardScreen(
@@ -69,6 +90,7 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     hideCardName = hideCardName,
                     emptyBinaryPaths = emptyBinaryPaths,
                     error = error,
+                    isReplaceMode = isReplaceMode,
                     back = { finish() },
                     settings = { startActivity(Intent(Settings.ACTION_NFC_SETTINGS)) },
                     retry = {
@@ -121,7 +143,7 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             runOnUiThread { error = getString(R.string.add_card_not_isodep) }
             return
         }
-        val profile = CardProfileRepository.defaultProfile(this)
+        val profile = CardProfileRepository.getProfile(this, existingProfileId)
         lifecycleScope.launch {
             if (session != generation.get() || result != null) {
                 inFlight.set(false)
@@ -154,8 +176,13 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                     }
                 }
                 if (session == generation.get()) {
-                    result = card
-                    cardName = card.displayName
+                    if (isReplaceMode) {
+                        result = card.copy(artwork = existingArtwork?.copyOf())
+                        cardName = existingName.ifBlank { card.displayName }
+                    } else {
+                        result = card
+                        cardName = card.displayName
+                    }
                     cardAts = card.ats
                     adapter?.disableReaderMode(this@AddCardActivity)
                 }
@@ -195,7 +222,13 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
             error = null
             try {
                 withContext(Dispatchers.IO) {
-                    CardStore.get(this@AddCardActivity).add(toSave)
+                    val store = CardStore.get(this@AddCardActivity)
+                    val targetId = replaceCardId
+                    if (targetId != null) {
+                        store.replace(targetId, toSave)
+                    } else {
+                        store.add(toSave)
+                    }
                 }
                 setResult(RESULT_OK)
                 finish()
@@ -205,5 +238,12 @@ class AddCardActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                 saving = false
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_REPLACE_CARD_ID = "replace_card_id"
+
+        fun createReplaceIntent(context: Context, cardId: String): Intent =
+            Intent(context, AddCardActivity::class.java).putExtra(EXTRA_REPLACE_CARD_ID, cardId)
     }
 }

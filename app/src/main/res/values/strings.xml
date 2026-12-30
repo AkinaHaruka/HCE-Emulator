@@ -38,6 +38,7 @@
     <string name="home_action_already_default">Default card</string>
     <string name="home_action_copy_uid">UID:%1$s</string>
     <string name="home_action_edit_ats">Custom ATS</string>
+    <string name="home_action_replace_card">Replace</string>
     <string name="home_dialog_ats_title">Custom ATS</string>
     <string name="home_uid_copied">UID copied</string>
     <string name="home_action_back_to_cards">All cards</string>
@@ -141,6 +142,10 @@
     <string name="add_card_save">Save HCE card</string>
     <string name="add_card_save_partial">Save readable data</string>
     <string name="add_card_retry">Scan again</string>
+    <string name="replace_card_title">Replace HCE Card</string>
+    <string name="replace_card_heading_reading">Tap to replace HCE card</string>
+    <string name="replace_card_save">Replace card data</string>
+    <string name="replace_card_save_partial">Replace with readable data</string>
 
     <!-- MiPayHCEKit Module & Debug UI -->
     <string name="mipay_kit_module_name">eCard HCE Kit</string>

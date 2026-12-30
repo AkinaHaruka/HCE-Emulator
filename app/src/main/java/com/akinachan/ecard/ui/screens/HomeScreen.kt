@@ -72,6 +72,7 @@ fun HomeScreen(
     selectCard: (String) -> Unit,
     renameCard: (String, String) -> Unit,
     updateCardAts: (String, String) -> Unit,
+    replaceCard: (String) -> Unit,
     deleteCard: (String) -> Unit,
     clearAllData: () -> Unit,
     resetArtwork: (String) -> Unit,
@@ -293,6 +294,13 @@ fun HomeScreen(
                                     onDismiss()
                                     editingAtsCard = target
                                     atsText = target.ats
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_action_replace_card)) },
+                                onClick = {
+                                    onDismiss()
+                                    replaceCard(target.id)
                                 }
                             )
                             HorizontalDivider()

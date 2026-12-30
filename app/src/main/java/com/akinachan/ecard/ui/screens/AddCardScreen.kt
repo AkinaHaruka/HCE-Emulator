@@ -49,6 +49,7 @@ fun AddCardScreen(
     hideCardName: Boolean,
     emptyBinaryPaths: Set<String>,
     error: String?,
+    isReplaceMode: Boolean = false,
     back: () -> Unit,
     settings: () -> Unit,
     retry: () -> Unit,
@@ -62,7 +63,7 @@ fun AddCardScreen(
                     containerColor = MaterialTheme.colorScheme.surface,
                     scrolledContainerColor = MaterialTheme.colorScheme.surface
                 ),
-                title = { Text(stringResource(R.string.add_card_title)) },
+                title = { Text(stringResource(if (isReplaceMode) R.string.replace_card_title else R.string.add_card_title)) },
                 navigationIcon = {
                     TextButton(onClick = back, shape = CircleShape) {
                         Text(stringResource(R.string.action_back))
@@ -80,7 +81,13 @@ fun AddCardScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Text(
-                stringResource(if (card == null) R.string.add_card_heading_reading else R.string.add_card_heading_success),
+                stringResource(
+                    when {
+                        card != null -> R.string.add_card_heading_success
+                        isReplaceMode -> R.string.replace_card_heading_reading
+                        else -> R.string.add_card_heading_reading
+                    }
+                ),
                 style = MaterialTheme.typography.headlineMedium
             )
             if (card == null) {
@@ -177,6 +184,8 @@ fun AddCardScreen(
                         stringResource(
                             when {
                                 saving -> R.string.add_card_saving
+                                isReplaceMode && card.unavailable.isEmpty() -> R.string.replace_card_save
+                                isReplaceMode -> R.string.replace_card_save_partial
                                 card.unavailable.isEmpty() -> R.string.add_card_save
                                 else -> R.string.add_card_save_partial
                             }

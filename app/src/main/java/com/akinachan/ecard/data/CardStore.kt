@@ -139,6 +139,11 @@ class CardStore private constructor(context: Context) {
         saveWallet(CardWallet(wallet.cards + card.detached(), card.id))
     }
 
+    @Synchronized fun replace(cardId: String, replacement: HceCard) {
+        val wallet = loadWallet()
+        saveWallet(wallet.replaceCard(cardId, replacement))
+    }
+
     @Synchronized fun select(cardId: String) {
         val wallet = loadWallet()
         if (wallet.cards.any { it.id == cardId } && wallet.selectedId != cardId) {
