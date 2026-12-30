@@ -118,7 +118,8 @@ class CardReader(
 
     private fun readRecords(f: CardFile) {
         f.kind = FileKind.RECORD
-        for (number in 1..255) {
+        val limit = f.maxRecords ?: 255
+        for (number in 1..limit) {
             val r = exchange(byteArrayOf(0, 0xb2.toByte(), number.toByte(), 4, 0))
             when (r.sw) {
                 0x9000, 0x6281 -> {

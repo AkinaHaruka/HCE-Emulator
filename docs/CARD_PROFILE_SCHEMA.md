@@ -34,6 +34,8 @@
 | `sfi` | `Int` | 否 | `null` | 短文件标识符，范围 `1..30`。用于 `READ/UPDATE BINARY`（`P1 = 0x80 \| SFI`）和 `READ/UPDATE/APPEND RECORD`（`P2 = (SFI << 3) \| 0x04`）寻址 |
 | `fallbackFci` | `String` | 否 | `null` | 仅对 `DIRECTORY` 生效。偶数长度十六进制 BER-TLV FCI（忽略空格和冒号，转大写）。卡片没返回 FCI 时用它补全，解析器会从中提取 Tag `84`（DF 名称），供按名称选择（`SELECT P1=04`）使用 |
 | `skipReadAsEmpty` | `Boolean` | 否 | `false` | 设为 `true` 时，读卡会跳过实体卡 `SELECT`/`READ`，读卡和模拟两处都会把它归一化为零长度可用二进制 EF（`kind=BINARY`、`bytes=[]`、`available=true`、`readStatus=9000`、`fci=[]`）。适合受保护或加密且无需读取的文件 |
+| `maxRecords` | `Int` | 否 | `null`（255） | 仅对 `RECORD` 生效，范围 `1..255`。限制记录文件的最大可见/可存储条数；`READ RECORD` 和 `UPDATE RECORD` 超出此上限时返回 `6A83`，循环文件追加超出上限时淘汰最旧记录，线性文件超出时返回 `6A84` |
+| `cyclic` | `Boolean` | 否 | `true` | 仅对 `RECORD` 生效。`true` 时按循环记录文件处理（`APPEND RECORD` 插入到记录号 `#1` 并淘汰超出 `maxRecords` 的最旧记录）；`false` 时按线性定长记录文件处理（尾部追加，满时返回 `6A84`） |
 
 `CardReader` 按 `files[]` 顺序逐个从根路径按 FID 选择，编写时可以把父目录（MF、DF）排在子 EF 前面，读起来更直观。
 
@@ -62,10 +64,10 @@
 | `A4` | `SELECT` | `P1=00` 按 FID 选择（空数据或 `rootPath` 复位到根目录）；`P1=04` 按目录名（Tag `84`）选择当前、父、根或子目录；`P2=00` 返回 FCI（支持 `61xx` 分片），`P2=0C` 不返回 FCI |
 | `C0` | `GET RESPONSE` | 取回上一条 `SELECT` 剩余的 FCI 字节 |
 | `B0` | `READ BINARY` | 支持 15 位偏移或 `SFI` 寻址；空二进制文件在偏移 `0` 返回 `9000`，非零偏移返回 `6B00`；带安全消息数据返回 `6882` |
-| `B2` | `READ RECORD` | `P2` 低三位必须为 `100`；支持当前 EF 或 `SFI` 寻址，`Le` 过短返回 `6Cxx` |
+| `B2` | `READ RECORD` | `P2` 低三位必须为 `100`；支持当前 EF 或 `SFI` 寻址，支持动态记录号（循环文件 `#1` 为最新写入记录），`P1` 超过实际记录数或 `maxRecords` 时返回 `6A83`，`Le` 过短返回 `6Cxx` |
 | `D0` / `D6` | `UPDATE BINARY` | 更新内存中的二进制内容并回调 `persist` 加密落盘；失败时回滚并返回 `6581`；`CLA=04` 会剥离末尾 4 字节 MAC |
-| `DC` | `UPDATE RECORD` | 等长更新指定记录并加密落盘 |
-| `E2` | `APPEND RECORD` | 等长追加记录（上限 255 条）并加密落盘 |
+| `DC` | `UPDATE RECORD` | 等长更新指定记录（受 `maxRecords` 约束）并加密落盘 |
+| `E2` | `APPEND RECORD` | 支持 `P2` 低三位为 `100` 或 `000`（当前 EF 或 `SFI` 寻址）；循环文件（`cyclic=true`）将新记录插入到 `#1` 并淘汰超出 `maxRecords` 的最旧记录，成功时当前记录指针指向 `#1`；线性文件（`cyclic=false`）在尾部追加，超出 `maxRecords` 返回 `6A84`；等长校验并加密落盘 |
 | `84` | `GET CHALLENGE` | `Le` 为 `4` 或 `8` 时返回对应长度安全随机数和 `9000` |
 | `82` / `88` | `EXTERNAL / INTERNAL AUTH` | 宽松认证桩，直接返回 `9000` |
 

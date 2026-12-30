@@ -82,6 +82,11 @@ class ProtocolTest {
         assertEquals(23, profile.files.size)
         val mf = profile.files.first { it.path == "3F00" }
         assertNotNull(mf.fallbackFci)
+        assertEquals(2, profile.files.first { it.path == "3F00:1001:0004" }.maxRecords)
+        assertNull(profile.files.first { it.path == "3F00:1001:0005" }.maxRecords)
+        assertEquals(1, profile.files.first { it.path == "3F00:1001:0006" }.maxRecords)
+        assertEquals(2, profile.files.first { it.path == "3F00:1001:0007" }.maxRecords)
+        assertNull(profile.files.first { it.path == "3F00:1001:0008" }.maxRecords)
     }
 
     @Test fun parsesAllApduCasesAndMaximumLe() {
@@ -153,11 +158,139 @@ class ProtocolTest {
         sw(e, "00DC000402AABB", "9000")
         sw(e, "00B2020400", "AABB9000")
         sw(e, "00E2000402CCDD", "9000")
-        sw(e, "00B2030400", "CCDD9000")
+        sw(e, "00B2010400", "CCDD9000")
+        sw(e, "00B2020400", "01029000")
+        sw(e, "00B2030400", "AABB9000")
         sw(e, "00B2040400", "6A83")
         sw(e, "00B0000000", "6981")
         sw(e, "00A40000020003", "9000")
         sw(e, "00B0000000", "9000")
+    }
+
+    @Test fun cyclicAppendAndDynamicReadRespectMaxRecords() {
+        val profile = testProfile(
+            ProfileFileSpec("3F00", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001:0004", FileKind.RECORD, sfi = 4, maxRecords = 2, cyclic = true),
+            ProfileFileSpec("3F00:1001:0006", FileKind.RECORD, sfi = 6, maxRecords = 1, cyclic = true)
+        )
+        val c = card()
+        c.files += CardFile("3F00:1001:0006", FileKind.RECORD, records = mutableListOf(hexBytes("1111")), sfi = 6)
+        var saved: HceCard? = null
+        val e = CardEmulator(c, profile) { saved = it.detached() }
+        sw(e, "00A40000021001", "9000")
+        // SFI 4 starts with [0102, 0304], maxRecords = 2
+        sw(e, "00E2002402AAAA", "9000")
+        sw(e, "00B2000400", "AAAA9000")
+        sw(e, "00B2012400", "AAAA9000")
+        sw(e, "00B2022400", "01029000")
+        sw(e, "00B2032400", "6A83")
+        assertEquals(2, saved!!.files.first { it.path == "3F00:1001:0004" }.records.size)
+
+        // SFI addressing with P2 low bits 000 (ISO 7816-4)
+        sw(e, "00E2002002BBBB", "9000")
+        sw(e, "00B2012400", "BBBB9000")
+        sw(e, "00B2022400", "AAAA9000")
+        sw(e, "00B2032400", "6A83")
+
+        // CLA=04 strips trailing 4-byte MAC
+        sw(e, "04E2002406CCCCDEADBEEF", "9000")
+        sw(e, "00B2012400", "CCCC9000")
+        sw(e, "00B2022400", "BBBB9000")
+
+        // Length mismatch rejected
+        sw(e, "00E2002401FF", "6700")
+        // Invalid P1/P2 rejected
+        sw(e, "00E2012402DDDD", "6A86")
+        sw(e, "00E2002102DDDD", "6A86")
+
+        // SFI 6 with maxRecords = 1 overwrites single slot
+        sw(e, "00E20034022222", "9000")
+        sw(e, "00B2013400", "22229000")
+        sw(e, "00B2023400", "6A83")
+        assertEquals(1, saved!!.files.first { it.path == "3F00:1001:0006" }.records.size)
+
+        // Persistence failure rolls back cyclic append
+        val failCard = card()
+        val failing = CardEmulator(failCard, profile) { throw java.io.IOException("disk full") }
+        sw(failing, "00A40000021001", "9000")
+        sw(failing, "00E2002402FFFF", "6581")
+        sw(failing, "00B2012400", "01029000")
+        sw(failing, "00B2022400", "03049000")
+    }
+
+    @Test fun readRecordRejectsIndexBeyondMaxRecordsEvenWithExtraStoredRecords() {
+        val profile = testProfile(
+            ProfileFileSpec("3F00", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001:0004", FileKind.RECORD, sfi = 4, maxRecords = 1)
+        )
+        val e = CardEmulator(card(), profile)
+        sw(e, "00A40000021001", "9000")
+        sw(e, "00B2012400", "01029000")
+        sw(e, "00B2022400", "6A83")
+        sw(e, "00DC022402FFFF", "6A83")
+    }
+
+    @Test fun linearRecordModeAppendsAtTailAndRejectsWhenFull() {
+        val profile = testProfile(
+            ProfileFileSpec("3F00", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001:0004", FileKind.RECORD, sfi = 4, maxRecords = 3, cyclic = false)
+        )
+        val e = CardEmulator(card(), profile)
+        sw(e, "00A40000021001", "9000")
+        sw(e, "00E2002402CCDD", "9000")
+        sw(e, "00B2000400", "CCDD9000")
+        sw(e, "00B2012400", "01029000")
+        sw(e, "00B2022400", "03049000")
+        sw(e, "00B2032400", "CCDD9000")
+        sw(e, "00E2002402EEFF", "6A84")
+    }
+
+    @Test fun profileJsonValidationRejectsInvalidRecordConstraints() {
+        val invalidProfiles = listOf(
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0004","kind":"RECORD","maxRecords":0}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0004","kind":"RECORD","maxRecords":256}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0004","kind":"RECORD","maxRecords":1.5}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0004","kind":"RECORD","maxRecords":"2"}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0001","kind":"BINARY","maxRecords":2}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00","kind":"DIRECTORY","maxRecords":2}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0004","kind":"RECORD","cyclic":"yes"}]}""",
+            """{"id":"t","aids":["0102"],"files":[{"path":"3F00:0001","kind":"BINARY","cyclic":false}]}"""
+        )
+        invalidProfiles.forEach { json ->
+            try {
+                CardProfile.parseJson(json)
+                fail("Expected IllegalArgumentException for: $json")
+            } catch (_: IllegalArgumentException) {
+                // expected
+            }
+        }
+    }
+
+    @Test fun readerStopsReadingRecordsAtMaxRecords() {
+        val sourceProfile = testProfile(
+            ProfileFileSpec("3F00", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001:0004", FileKind.RECORD, sfi = 4, maxRecords = 2)
+        )
+        val readerProfile = testProfile(
+            ProfileFileSpec("3F00", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001", FileKind.DIRECTORY),
+            ProfileFileSpec("3F00:1001:0004", FileKind.RECORD, sfi = 4, maxRecords = 1)
+        )
+        val e = CardEmulator(card(), sourceProfile)
+        var readCalls = 0
+        val imported = CardReader(readerProfile) { raw ->
+            val a = Apdu(raw)
+            if (a.ins == 0xb2) readCalls++
+            e.execute(raw)
+        }.read()
+        val f = imported.files.first { it.path == "3F00:1001:0004" }
+        assertEquals(1, readCalls)
+        assertEquals(1, f.records.size)
+        assertArrayEquals(hexBytes("0102"), f.records[0])
     }
 
     @Test fun authenticationStubsHaveCorrectChallengeLength() {

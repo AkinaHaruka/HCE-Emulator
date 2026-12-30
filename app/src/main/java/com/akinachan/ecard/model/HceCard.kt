@@ -14,7 +14,9 @@ data class CardFile(
     var readStatus: Int = 0x9000,
     var available: Boolean = true,
     var directoryName: ByteArray? = null,
-    var sfi: Int? = null
+    var sfi: Int? = null,
+    var maxRecords: Int? = null,
+    var cyclic: Boolean = true
 ) {
     val fid: Int get() = path.substringAfterLast(':').toInt(16)
     val parent: String get() = path.substringBeforeLast(':', "")

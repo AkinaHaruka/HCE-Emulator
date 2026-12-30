@@ -8,7 +8,9 @@ data class ProfileFileSpec(
     val kind: FileKind,
     val sfi: Int? = null,
     val fallbackFci: String? = null,
-    val skipReadAsEmpty: Boolean = false
+    val skipReadAsEmpty: Boolean = false,
+    val maxRecords: Int? = null,
+    val cyclic: Boolean = true
 )
 
 /**
@@ -35,7 +37,9 @@ data class CardProfile(
             CardFile(
                 path = spec.path,
                 kind = spec.kind,
-                sfi = spec.sfi?.takeIf { it in 1..30 }
+                sfi = spec.sfi?.takeIf { it in 1..30 },
+                maxRecords = spec.maxRecords,
+                cyclic = spec.cyclic
             )
         }.toMutableList()
         applyTo(result)
@@ -60,6 +64,13 @@ data class CardProfile(
                     }
                 }
             }
+            if (spec.kind == FileKind.RECORD) {
+                val f = targetFiles.find { it.path == spec.path }
+                if (f != null) {
+                    f.maxRecords = spec.maxRecords
+                    f.cyclic = spec.cyclic
+                }
+            }
             if (spec.skipReadAsEmpty) {
                 val f = targetFiles.find { it.path == spec.path } ?: CardFile(
                     path = spec.path,
@@ -69,6 +80,7 @@ data class CardProfile(
                 f.kind = FileKind.BINARY
                 f.bytes = byteArrayOf()
                 f.records.clear()
+                f.maxRecords = null
                 f.available = true
                 f.readStatus = 0x9000
                 f.fci = byteArrayOf()
@@ -123,12 +135,29 @@ data class CardProfile(
                     ?.takeIf { it.isNotEmpty() }
                     ?.also { validateHex(it, "fallbackFci") }
                 val skipReadAsEmpty = (obj["skipReadAsEmpty"] as? Boolean) ?: false
+                val maxRecords = obj["maxRecords"]?.let { raw ->
+                    val count = when (raw) {
+                        is Long -> raw.toInt()
+                        is Int -> raw
+                        else -> throw IllegalArgumentException("Profile field 'maxRecords' for '$path' must be an integer")
+                    }
+                    require(kind == FileKind.RECORD) { "Profile field 'maxRecords' is only valid for RECORD files: '$path'" }
+                    require(count in 1..255) { "maxRecords out of range (1..255) for '$path': $count" }
+                    count
+                }
+                val cyclic = obj["cyclic"]?.let { raw ->
+                    require(raw is Boolean) { "Profile field 'cyclic' for '$path' must be a boolean" }
+                    require(kind == FileKind.RECORD) { "Profile field 'cyclic' is only valid for RECORD files: '$path'" }
+                    raw
+                } ?: true
                 ProfileFileSpec(
                     path = path,
                     kind = kind,
                     sfi = sfi,
                     fallbackFci = fallbackFci,
-                    skipReadAsEmpty = skipReadAsEmpty
+                    skipReadAsEmpty = skipReadAsEmpty,
+                    maxRecords = maxRecords,
+                    cyclic = cyclic
                 )
             }
 

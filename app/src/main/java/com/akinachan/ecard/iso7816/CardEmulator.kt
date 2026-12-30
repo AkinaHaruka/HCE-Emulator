@@ -135,14 +135,17 @@ class CardEmulator(
         return response(f.bytes.copyOfRange(offset, (offset + le).coerceAtMost(f.bytes.size)), f.readStatus)
     }
 
+    private fun maxRecords(f: CardFile): Int = f.maxRecords ?: 255
+
     private fun readRecord(a: Apdu): ByteArray {
         if (a.p2 and 7 != 4) fail(0x6a86)
         if (a.data.isNotEmpty()) fail(0x6882)
         val le = a.le ?: fail(0x6700)
         val f = file(a.p2 shr 3)
         if (f.kind != FileKind.RECORD) fail(0x6981)
+        val visibleCount = minOf(f.records.size, maxRecords(f))
         val index = if (a.p1 == 0) recordIndex else a.p1 - 1
-        if (index !in f.records.indices) fail(0x6a83)
+        if (index !in 0 until visibleCount) fail(0x6a83)
         val data = f.records[index]
         if (le < data.size) fail(0x6c00 or (data.size and 255))
         recordIndex = index
@@ -183,8 +186,9 @@ class CardEmulator(
         val data = writeData(a)
         val f = file(a.p2 shr 3)
         if (f.kind != FileKind.RECORD) fail(0x6981)
+        val visibleCount = minOf(f.records.size, maxRecords(f))
         val index = if (a.p1 == 0) recordIndex else a.p1 - 1
-        if (index !in f.records.indices) fail(0x6a83)
+        if (index !in 0 until visibleCount) fail(0x6a83)
         if (data.size != f.records[index].size) fail(0x6700)
         val result = commit(f) { f.records[index] = data.copyOf() }
         if (result.contentEquals(status(0x9000))) recordIndex = index
@@ -192,14 +196,24 @@ class CardEmulator(
     }
 
     private fun appendRecord(a: Apdu): ByteArray {
-        if (a.p1 != 0 || a.p2 and 7 != 4) fail(0x6a86)
+        if (a.p1 != 0 || (a.p2 and 7 != 4 && a.p2 and 7 != 0)) fail(0x6a86)
         val data = writeData(a)
         val f = file(a.p2 shr 3)
         if (f.kind != FileKind.RECORD) fail(0x6981)
-        if (f.records.size >= 255) fail(0x6a84)
         if (f.records.isNotEmpty() && data.size != f.records.first().size) fail(0x6700)
-        val result = commit(f) { f.records += data.copyOf() }
-        if (result.contentEquals(status(0x9000))) recordIndex = f.records.lastIndex
-        return result
+        val limit = maxRecords(f)
+        return if (f.cyclic) {
+            val result = commit(f) {
+                f.records.add(0, data.copyOf())
+                while (f.records.size > limit) f.records.removeAt(f.records.lastIndex)
+            }
+            if (result.contentEquals(status(0x9000))) recordIndex = 0
+            result
+        } else {
+            if (f.records.size >= limit) fail(0x6a84)
+            val result = commit(f) { f.records += data.copyOf() }
+            if (result.contentEquals(status(0x9000))) recordIndex = f.records.lastIndex
+            result
+        }
     }
 }
